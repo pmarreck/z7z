@@ -1,127 +1,49 @@
 # PLAN
 
-Completed work: [log](docs/PLAN_LOG.md). Details and original wording: [context](docs/plan_context/2026-09-24-migration-context.md).
+Completed work: [log](docs/PLAN_LOG.md). Detailed requirements and original wording: [context](docs/plan_context/2026-09-24-migration-context.md).
 
-## First Priority
+## Current Milestone
 
-- [x] Fix metadata allocation-unwind crashes/leaks and preserve OOM errors; pass Debug/ReleaseFast allocation sweeps, complete tests/build, and all Nix targets (done 2026-10-10 12:24 EDT; evidence: docs/PLAN_LOG.md#allocation-unwind-and-freshness-2026-10-10-edt).
-- [x] Recheck every dependency against upstream heads and refresh advanced flake inputs while retaining Zig 0.16.x; pass complete local gates (done 2026-10-10 12:24 EDT; evidence: docs/PLAN_LOG.md#allocation-unwind-and-freshness-2026-10-10-edt).
-- [x] Adopt BZip2 cfd3b7c in both manifests and regenerate the Nix dependency hash; pass full tests/build, seven Nix gates, and exact-commit CI (done 2026-10-10 02:23 EDT; commit 8f3bfb5).
-- [x] Refresh dependency pins against upstream heads under the Zig 0.16.x policy; fix BZip2 API compatibility, pass full tests, native build, and seven Nix targets (done 2026-10-08 20:59 EDT; evidence: docs/PLAN_LOG.md#dependency-refresh-2026-10-08-edt).
-- [ ] Add default-true archive verification checksum control that skips only start/next-header, pack, folder, and substream CRC comparisons; preserve malformed-field, structural, decoding, and cursor checks with paired CRC/structure regressions (requested 2026-10-06).
+- [ ] Repin BZip2 after its Progrez 531452a publication, align direct Progrez and shared-module pins, regenerate the Nix dependency hash, pass complete gates, and publish commit/hash/CI evidence to validate (requested 2026-10-14).
+- [x] Add ./corruption-coverage with four published profiles, pristine controls, replay, simultaneous confidence bounds and regression tests; complete 24000-case campaign and all local gates (done 2026-10-15 14:16 EDT; context: docs/corruption-coverage.md).
+- [ ] Finish the upstream-head audit after corruption-reader's unused performance-profiling dependency refreshes its nixpkgs and printable_binary pins; reader ac62a73 and production dependency updates pass local gates.
+- [ ] Adjudicate the 54 accepted mutations from the fixed-seed coverage campaign using replay and independent archive checks before classifying decoder defects (context: docs/corruption-coverage.md#measured-campaign).
+- [x] Reconcile inbox requests and plan priorities, retire completed rows, preserve explicit holds, and queue the unresolved stdin timestamp choice (done 2026-10-14 14:44 EDT).
+- [x] Fix C open ownership after handle-allocation failure; pass allocation controls, complete local gates and exact CI (done 2026-10-10 19:19 EDT; commit cc626ef).
+- [x] Adopt BZip2 54c12fa in both manifests; pass complete local gates and exact CI (done 2026-10-10 18:47 EDT; commit fb1eae2).
 
-- [x] Implement validate's bounded reader-to-writer Deflate64/LZMA API with located failures; full tests and all seven Nix targets passed (done 2026-09-30 02:54 EDT; evidence: docs/PLAN_LOG.md#reader-to-writer-verification-2026-09-30-edt).
-- [ ] Audit local corruption-probe usage for sparse shotgun (8..16 distinct bits/32-byte window), dense nuke (4096-byte default), and badonkachomp naming; preserve historical results and record replay definitions/parameters (fleet decision 2026-09-29 EDT).
+## Next Unblocked Work
 
-- [x] Refresh upstream revisions and flake pins; full tests, all-system evaluation, and seven Nix targets passed (done 2026-09-24 17:09 EDT). (context: docs/plan_context/2026-09-24-migration-context.md#task-01)
+- [ ] Audit corruption-probe replay definitions for sparse shotgun (8..16 distinct bits/32-byte window), dense nuke (4096-byte default), and badonkachomp; preserve historical results and add known-valid specificity controls.
+- [ ] Refine typed LZMA2 findings and byte-offset diagnostics for validate without fabricating corruption origins (context: docs/plan_context/2026-09-24-migration-context.md#task-02).
+- [ ] Cover repeated LZMA2 property changes and audit legacy LZMA property acceptance against the reader API's 4 KiB dictionary minimum and full lc/lp range.
+- [ ] Add owning-range late-read/EOF/allocation sweeps and retained multi-file allocation controls, preserving resource errors and cleanup (context: docs/plan_context/2026-10-10-verification-contracts.md).
 
-## Active Roadmap: Complete 7z Verification and Oracle Removal (2026-09-04 EDT)
+## Verification Roadmap
 
-### Corruption Probe Follow-up (2026-09-11 EDT)
+- [ ] Complete the cleanroom feature/parameter inventory, explicit unknowns/exclusions, test provenance, and optimized baseline; audit production versus development dependencies (context: docs/plan_context/2026-09-24-migration-context.md#task-05).
+- [ ] Build the seeded compatibility corpus with independent payloads, metadata, malformed cases, transformed-data witnesses, bidirectional checks where encoding exists, and retained/sink/range/C ABI coverage (context: docs/plan_context/2026-09-24-migration-context.md#task-11).
+- [ ] Finish BZip2 sink/error/allocator, legacy/multiblock, RUNA/RUNB overflow, randomized-block, maximum-RLE and concatenated-member coverage (context: docs/plan_context/2026-09-24-migration-context.md#task-17).
+- [ ] Close remaining codec/filter gaps and audit LZMA/LZMA2/BCJ/BCJ2/AES paths and Zstd extension status; test legal properties and tail conditions before each integration (context: docs/plan_context/2026-09-24-migration-context.md#task-19).
+- [ ] Complete coder graphs and encrypted/filter combinations; reproduce folder totals, bind-index, simple-pipeline and BCJ2 unused-byte concerns (context: docs/plan_context/2026-09-24-migration-context.md#task-23).
+- [ ] Complete header/external-metadata/substream/CRC/flag/name/time/attribute checks and unknown properties, including empty entries, large offsets, SFX prefixes, trailing bytes and split volumes (context: docs/plan_context/2026-09-24-migration-context.md#task-26).
+- [ ] Stream packed input within solid folders through decryption and multi-stream pipelines with explicit memory accounting, preserving current slice APIs (context: docs/plan_context/2026-09-24-migration-context.md#task-28).
+- [ ] Distinguish missing decoding passwords from unsupported codecs; preserve OOM/resource-versus-damage mappings and unverified metadata-inspection scope (context: docs/plan_context/2026-10-10-verification-contracts.md).
+- [ ] Verify consumer inspection/deep/range/volume/password/cancellation/progress contracts, RESET regressions, hostile metadata and concurrent limits while preserving ZIP/RAR boundaries and dogfooded C ABI (context: docs/plan_context/2026-09-24-migration-context.md#task-31).
+- [ ] Confirm downstream adoption and replay receipts separately from producer shipment; specify checksum-absent verification strength and ambiguous outcomes (context: docs/plan_context/2026-09-24-migration-context.md#task-34).
+- [ ] Pass every applicable matrix cell, boundary/combination sweep, independent review, differential fuzzing, real-world corpus, performance check and supported-platform runtime gate (context: docs/plan_context/2026-09-24-migration-context.md#task-39).
+- [ ] Reconcile the latest official 7z feature set and document measured gaps; obtain approval for any obsolete-feature exclusion before declaring parity (context: docs/plan_context/2026-09-24-migration-context.md#task-43).
+- [ ] Remove development oracles only after full parity acceptance, replacing live checks with independent fixtures and proving the full workflow and production closures remain covered (context: docs/plan_context/2026-09-24-migration-context.md#task-45).
 
-- [ ] Assess named LZMA2 findings and byte-offset diagnostics for validate. (context: docs/plan_context/2026-09-24-migration-context.md#task-02)
-- [ ] Cover repeated LZMA2 property changes across compressed chunks. (context: docs/plan_context/2026-09-24-migration-context.md#follow-ups-embedded-in-completion-evidence)
-- [ ] Add a known-valid specificity corpus and targeted oracle checks to corruption probing. (context: docs/plan_context/2026-09-24-migration-context.md#follow-ups-embedded-in-completion-evidence)
-- [ ] Confirm validate shipment receipts and consumer replay without assuming delivery proves integration. (context: docs/plan_context/2026-09-24-migration-context.md#follow-ups-embedded-in-completion-evidence)
+## Holds And Owner Decisions
 
-### Approved Next Steps (2026-09-06 EDT)
+- [ ] Resume the parked default-true archive checksum-control draft only after renewed scope authorization; preserve paired CRC/structure tests and do not count compile failures as behavioral RED (context: docs/plan_context/2026-10-10-verification-contracts.md).
+- [ ] Resolve PPMd source-lane and component-notice evidence before requesting adaptation approval; after approval require exact 7z variant, reset, memory, truncation and integration evidence before marking decoding supported (context: CODE_REVIEW.md).
+- [ ] Resolve stdin timestamp policy; retain 0644/capture-time behavior pending owner decision z7z-stdin-metadata-default revision 1 (context: docs/plan_context/2026-09-24-migration-context.md#task-64).
 
-- [ ] Resolve PPMd provenance and obtain explicit adaptation approval. (context: docs/plan_context/2026-09-24-migration-context.md#task-03)
-- [ ] Close remaining codec/filter/structure gaps in tested, measured increments; retain the oracle until full acceptance. (context: docs/plan_context/2026-09-24-migration-context.md#task-04)
+## Deferred Work
 
-### 1. Establish a Falsifiable Inventory
-
-- [ ] Complete the pinned, cleanroom machine-readable feature inventory. (context: docs/plan_context/2026-09-24-migration-context.md#task-05)
-- [ ] Record IDs, parameter ranges, support, platforms, provenance, tests, measurements, and existing write coverage. (context: docs/plan_context/2026-09-24-migration-context.md#task-06)
-- [ ] Distinguish implementation, independent verification, gaps, and approved exclusions; block on unknowns or skips. (context: docs/plan_context/2026-09-24-migration-context.md#task-07)
-- [ ] Record the existing suite and deterministic ReleaseFast CPU/wall/memory/size baseline, hardware, and commit. (context: docs/plan_context/2026-09-24-migration-context.md#task-08)
-- [ ] Audit oracle references, fixture provenance, production linkage, and Nix dependencies. (context: docs/plan_context/2026-09-24-migration-context.md#task-09)
-- [ ] Require transformed-data witnesses and fail missing required oracle checks. (context: docs/plan_context/2026-09-24-migration-context.md#task-10)
-
-### 2. Establish Permanent Compatibility Evidence
-
-- [ ] Build the versioned, seeded compatibility corpus across data types and boundary cases. (context: docs/plan_context/2026-09-24-migration-context.md#task-11)
-- [ ] Capture oracle archives, payloads, metadata, commands, version/hash, and malformed-case rejection reasons. (context: docs/plan_context/2026-09-24-migration-context.md#task-12)
-- [ ] Check independent bidirectional content/metadata compatibility wherever writing is supported. (context: docs/plan_context/2026-09-24-migration-context.md#task-13)
-- [ ] Map retained/sink/range verification and Zig/C ABI/CLI paths to applicable matrix rows. (context: docs/plan_context/2026-09-24-migration-context.md#task-14)
-- [ ] Add set-classifier, truncation, paired corruption, and seeded property/metamorphic coverage. (context: docs/plan_context/2026-09-24-migration-context.md#task-15)
-- [ ] Keep independent vectors and validated encoder outputs alongside local round trips. (context: docs/plan_context/2026-09-24-migration-context.md#task-16)
-
-### 3. Complete Codecs and Filters in Small TDD Units
-
-- [ ] Finish verified bzip2z integration with sink/error/allocator contracts and legacy/multiblock coverage. (context: docs/plan_context/2026-09-24-migration-context.md#task-17)
-- [ ] Implement the 7z PPMd variant with property, reset, memory-limit, and truncation coverage after approval. (context: docs/plan_context/2026-09-24-migration-context.md#task-18)
-- [ ] Audit LZMA/LZMA2/BCJ/BCJ2/AES retained, sink, and range decoding and verification. (context: docs/plan_context/2026-09-24-migration-context.md#task-19)
-- [ ] Audit legacy LZMA slice/sink/pull property handling against the reader API's 4 KiB dictionary minimum and full lc/lp range.
-- [ ] Preserve Zstd extension behavior and establish its status separately from official 7z capabilities. (context: docs/plan_context/2026-09-24-migration-context.md#task-20)
-- [ ] Integrate each codec through archive/verification/C ABI/CLI with TDD, full checks, and measurements. (context: docs/plan_context/2026-09-24-migration-context.md#task-21)
-- [ ] Cover legal parameter combinations and tail conditions beyond defaults. (context: docs/plan_context/2026-09-24-migration-context.md#task-22)
-
-### 4. Complete Archive Structures and Bounded Streaming
-
-- [ ] Complete valid coder graphs and encrypted/filter combinations; reject cycles, bad bindings, and size mismatches. (context: docs/plan_context/2026-09-24-migration-context.md#task-23)
-- [ ] Reproduce folder totals/bind-index, simple-pipeline binding, and BCJ2 unused-byte review concerns. (context: docs/plan_context/2026-09-24-migration-context.md#task-24)
-- [ ] Audit BZip2 RUNA/RUNB overflow, randomized blocks, maximum RLE expansion, and concatenated members. (context: docs/plan_context/2026-09-24-migration-context.md#task-25)
-- [ ] Complete headers, external metadata, substreams, CRCs, empty flags, names, times, attributes, and unknown properties. (context: docs/plan_context/2026-09-24-migration-context.md#task-26)
-- [ ] Cover folder layouts, empty entries, large offsets/sizes, SFX prefixes, trailing data, and split volumes. (context: docs/plan_context/2026-09-24-migration-context.md#task-27)
-- [ ] Stream packed input within solid folders through decryption/multi-stream pipelines with explicit memory accounting. (context: docs/plan_context/2026-09-24-migration-context.md#task-28)
-- [ ] Check equivalent slice/range/retained/sink results under read and allocation failures. (context: docs/plan_context/2026-09-24-migration-context.md#task-29)
-- [ ] Distinguish malformed/unsupported/password/resource errors from valid archives exceeding policy. (context: docs/plan_context/2026-09-24-migration-context.md#task-30)
-
-### 5. Integrate the Verification Consumers
-
-- [ ] Inspect validate/validate_gui contracts and ownership; preserve existing ZIP/RAR boundaries. (context: docs/plan_context/2026-09-24-migration-context.md#task-31)
-- [ ] Cover consumer inspection, deep verification, range/volume input, passwords, cancellation, and progress. (context: docs/plan_context/2026-09-24-migration-context.md#task-32)
-- [ ] Return distinct failure outcomes; never report password-less encrypted content as deeply verified. (context: docs/plan_context/2026-09-24-migration-context.md#task-33)
-- [ ] Specify checksum-absent verification strength and ambiguous outcomes in consumer tests. (context: docs/plan_context/2026-09-24-migration-context.md#task-34)
-- [ ] Preserve allocator-aware Zig APIs and dogfooded C ABI with ownership/failure coverage. (context: docs/plan_context/2026-09-24-migration-context.md#task-35)
-- [ ] Add RESET/new-method consumer regressions and concurrent memory-limit coverage while preserving CLI checks. (context: docs/plan_context/2026-09-24-migration-context.md#task-36)
-- [ ] Run runtime checks on supported operating systems. (context: docs/plan_context/2026-09-24-migration-context.md#task-37)
-- [ ] Verify hostile filenames/metadata in memory without implying safe extraction. (context: docs/plan_context/2026-09-24-migration-context.md#task-38)
-
-### 6. Validate the Complete Feature Set
-
-- [ ] Pass every applicable matrix cell and publish exact-commit counts/evidence without unapproved gaps. (context: docs/plan_context/2026-09-24-migration-context.md#task-39)
-- [ ] Sweep parameter boundaries/combinations; exhaust small domains and document larger-domain sampling. (context: docs/plan_context/2026-09-24-migration-context.md#task-40)
-- [ ] Run independent acceptance review, differential fuzzing, and real-world archives; retain defect regressions. (context: docs/plan_context/2026-09-24-migration-context.md#task-41)
-- [ ] Measure deterministic ReleaseFast verification and shared create/extract regressions before baseline acceptance. (context: docs/plan_context/2026-09-24-migration-context.md#task-42)
-- [ ] Pass test/build/build_all, runtime checks, and exact-commit CI; reconcile the latest official release. (context: docs/plan_context/2026-09-24-migration-context.md#task-43)
-- [ ] Report measured feature/parameter/combination coverage and remaining uncertainty. (context: docs/plan_context/2026-09-24-migration-context.md#task-44)
-
-### 7. Remove the Development Oracle
-
-- [ ] After full parity acceptance, replace live-oracle checks with independent fixtures and permanent evidence. (context: docs/plan_context/2026-09-24-migration-context.md#task-45)
-- [ ] Remove oracle dependencies from shell/tests/benchmarks/CI/builds while retaining provenance and measurements. (context: docs/plan_context/2026-09-24-migration-context.md#task-46)
-- [ ] Run the full workflow without the oracle and assert test counts. (context: docs/plan_context/2026-09-24-migration-context.md#task-47)
-- [ ] Verify production/development closures, commit, push, and confirm exact-commit CI. (context: docs/plan_context/2026-09-24-migration-context.md#task-48)
-- [ ] Require fresh independent evidence for future format/encoder changes, using a temporary oracle as needed. (context: docs/plan_context/2026-09-24-migration-context.md#task-49)
-
-## Phase 7: Performance Optimization
-
-- [ ] Explore HC4 hybrid and LLVM IR optimization. (context: docs/plan_context/2026-09-24-migration-context.md#task-50)
-
-## TODO
-
-- [ ] Complete every non-obsolete current 7z feature (Peter directive, 2026-08-27 EDT). (context: docs/plan_context/2026-09-24-migration-context.md#task-51)
-	- [ ] Complete the differential matrix for methods, filters, encryption, headers, and folder graphs. (context: docs/plan_context/2026-09-24-migration-context.md#task-52)
-	- [ ] Document evidence and rationale for obsolete exclusions and obtain Peter's agreement. (context: docs/plan_context/2026-09-24-migration-context.md#task-53)
-	- [ ] Distinguish unsupported codecs, malformed metadata, and password-required content. (context: docs/plan_context/2026-09-24-migration-context.md#task-54)
-- [ ] Finish range-input verification without breaking verify([]const u8, ...) (requested 2026-07-10 EDT). (context: docs/plan_context/2026-09-24-migration-context.md#task-55)
-	- [ ] Stream packed input within a solid folder beyond the existing whole-packed-folder adapter. (context: docs/plan_context/2026-09-24-migration-context.md#task-56)
-- [ ] Finish validate's streaming/deep-validation surface (requested 2026-07-08). (context: docs/plan_context/2026-09-24-migration-context.md#task-57)
-	- [ ] Close validate's streaming sink verifier follow-up (requested 2026-07-08 18:46). (context: docs/plan_context/2026-09-24-migration-context.md#task-58)
-- [ ] Deliver translations after textual UI stabilizes; reconcile the legacy 30-language request with canonical i18n scope. (context: docs/plan_context/2026-09-24-migration-context.md#task-59)
-- [ ] Add --simple to suppress emoji and ANSI. (context: docs/plan_context/2026-09-24-migration-context.md#task-60)
-- [ ] Add --no-ansi/--no-color. (context: docs/plan_context/2026-09-24-migration-context.md#task-61)
-- [ ] Add structured JSON output. (context: docs/plan_context/2026-09-24-migration-context.md#task-62)
-- [ ] Explore LLVM IR tuning for match-finder and DP-parser hot paths. (context: docs/plan_context/2026-09-24-migration-context.md#task-63)
-
-## CLI ergonomics (2026-07-21 EST)
-
-- [ ] Ask Peter to decide stdin entry metadata defaults (0644/current time versus alternatives). (context: docs/plan_context/2026-09-24-migration-context.md#task-64)
-
-## Code-review follow-ups (fleet review 2026-06-01) — done + deferred
-
-- [ ] Defer large encoder-function decomposition unless justified alongside a benchmark guard. (context: docs/plan_context/2026-09-24-migration-context.md#task-65)
-- [ ] Defer batched z7z_file_entry_read until a real large-archive consumer justifies it. (context: docs/plan_context/2026-09-24-migration-context.md#task-66)
-- [ ] Complete the remaining metadata/encoder per-feature test matrix incrementally. (context: docs/plan_context/2026-09-24-migration-context.md#task-67)
+- [ ] Investigate HC4/hot-path optimization and encoder decomposition only with profiling and benchmark guards; retain metadata/encoder feature regressions (context: docs/plan_context/2026-09-24-migration-context.md#task-50).
+- [ ] Add batched z7z_file_entry_read only when a real large-archive consumer needs it (context: docs/plan_context/2026-09-24-migration-context.md#task-66).
+- [ ] Deliver approved CLI translation scope after text stabilizes, reconciling the historical 30-language request with the shared i18n policy (context: docs/plan_context/2026-09-24-migration-context.md#task-59).
+- [ ] Add --simple/--ascii, --no-ansi/--no-color, and structured JSON output with deterministic renderer and CLI tests (context: docs/plan_context/2026-09-24-migration-context.md#task-60).

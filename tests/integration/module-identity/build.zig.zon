@@ -6,8 +6,8 @@
 	.dependencies = .{
 		.z7z = .{ .path = "z7z" },
 		.bzip2z = .{
-			.url = "https://github.com/pmarreck/bzip2z/archive/54c12fa0bceeb231b3888d4b690c99e3cd85e71b.tar.gz",
-			.hash = "bzip2z-0.1.0-m5NdlsQ4CQDABb3Ku3Q7QhdN5eDaKKvWthtrjiLRIjcU",
+			.url = "https://github.com/pmarreck/bzip2z/archive/e63e5032a5538cc58ab149a2a2eb5759b5a91cea.tar.gz",
+			.hash = "bzip2z-0.1.0-m5Ndlm_7CQDjxJ1qh7dyRJuh8Lv_72P7PZdgMXjw6CTu",
 		},
 	},
 	.paths = .{ "build.zig", "build.zig.zon", "main.zig" },

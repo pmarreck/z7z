@@ -6,6 +6,14 @@ set -u
 
 FAILURES=0
 
+echo "=== Corruption coverage runner contracts ==="
+if nix develop -c tests/cli/corruption-coverage; then
+	echo "PASS: corruption coverage runner"
+else
+	echo "FAIL: corruption coverage runner"
+	((FAILURES++))
+fi
+
 echo "=== Feature matrix checks ==="
 if nix develop -c tests/unit/feature-matrix; then
 	echo "PASS: feature matrix"
@@ -46,6 +54,14 @@ if nix develop -c tests/cli/codec-fixtures; then
 	echo "PASS: codec fixture CLI tests"
 else
 	echo "FAIL: codec fixture CLI tests"
+	((FAILURES++))
+fi
+
+echo "=== Corruption coverage real adapter ==="
+if nix develop -c tests/integration/corruption-coverage; then
+	echo "PASS: corruption coverage real adapter"
+else
+	echo "FAIL: corruption coverage real adapter"
 	((FAILURES++))
 fi
 

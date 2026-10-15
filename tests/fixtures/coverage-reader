@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -u
+if [[ $1 == --about ]]; then echo 'coverage-reader fixture'; exit 0; fi
+[[ $1 == corrupt ]] || exit 2
+profile=$2
+shift 2
+count=0; report=; dir=; round=0
+while (( $# )); do
+	case "$1" in
+		--master|--emit) shift 2 ;;
+		--round) round=$2; shift 2 ;;
+		--count) count=$2; shift 2 ;;
+		--report) report=$2; shift 2 ;;
+		--tmp-dir) dir=$2; shift 2 ;;
+		--null) shift ;;
+		*) input=$1; shift ;;
+	esac
+done
+case "$profile" in sniper|bolter|shotgun|nuke) ;; *) exit 2 ;; esac
+if [[ $CR_TEST_MODE == fail_next_batch ]] && (( round >= 16 )); then exit 2; fi
+if [[ $CR_TEST_MODE == malformed ]]; then printf '{}\n' > "$report"; exit 0; fi
+status=0
+: > "$report"
+for ((i=0;i<count;i++)); do
+	path="$dir/case-$i.7z"
+	state=applied; noop=null
+	case "$CR_TEST_MODE:$i" in
+		mixed:0) printf detected > "$path" ;;
+		mixed:1|clean:*) printf accepted > "$path" ;;
+		mixed:2) printf unsupported > "$path" ;;
+		mixed:3) cp "$input" "$path"; state=noop; noop='"too_small"'; status=3 ;;
+		unchanged:*) cp "$input" "$path" ;;
+		crash:*) printf crash > "$path" ;;
+		conflicting:*) printf conflicting > "$path" ;;
+		conflict_no_lf:*) printf conflict_no_lf > "$path" ;;
+		core_limit:*) printf core_limit > "$path" ;;
+		diagnostic-*:*) printf diagnostic > "$path" ;;
+		noop_changed:*) printf detected > "$path"; state=noop; noop='"too_small"'; status=3 ;;
+		*) printf detected > "$path" ;;
+	esac
+	if [[ $CR_TEST_MODE == path_nul ]]; then
+		printf '%s\0extra\0' "$path"
+		jq -nc --arg path "$path" --argjson item "$i" --argjson round "$((round+i))" '{report:1,item:$item,round:$round,status:"applied",noop:null,emitted:true,path:($path+"\u0000extra"),record:{fixture:true}}' >> "$report"
+		continue
+	fi
+	if [[ $CR_TEST_MODE == path_mismatch ]]; then printf '%s\0' "$path-wrong"; else printf '%s\0' "$path"; fi
+	jq -nc --arg path "$path" --arg state "$state" --argjson noop "$noop" --argjson item "$i" --argjson round "$((round+i))" '{report:1,item:$item,round:$round,status:$state,noop:$noop,emitted:true,path:$path,record:{fixture:true}}' >> "$report"
+done
+[[ $CR_TEST_MODE != partial ]] || exit 2
+exit "$status"

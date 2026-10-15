@@ -5,15 +5,15 @@
     .minimum_zig_version = "0.16.0",
     .dependencies = .{
         .bzip2z = .{
-            .url = "https://github.com/pmarreck/bzip2z/archive/54c12fa0bceeb231b3888d4b690c99e3cd85e71b.tar.gz",
-            .hash = "bzip2z-0.1.0-m5NdlsQ4CQDABb3Ku3Q7QhdN5eDaKKvWthtrjiLRIjcU",
+            .url = "https://github.com/pmarreck/bzip2z/archive/e63e5032a5538cc58ab149a2a2eb5759b5a91cea.tar.gz",
+            .hash = "bzip2z-0.1.0-m5Ndlm_7CQDjxJ1qh7dyRJuh8Lv_72P7PZdgMXjw6CTu",
         },
         .libmagic = .{
             .url = "https://github.com/pmarreck/libmagic/archive/ddcd65805af4f7edd39db63a14811f325cd54a02.tar.gz",
             .hash = "libmagic-5.46.0-RysxHMNjCADKbfFeVJvvXPwxyrmC7dt6HEkT5icYkQQk",
         },
         .progrez = .{
-            .url = "https://github.com/pmarreck/progrez/archive/9f7cc53d6ecdf216d15fe8dd8327b00fc240ec09.tar.gz",
+            .url = "https://github.com/pmarreck/progrez/archive/531452af78a683f389d1460a3fad712903e5e896.tar.gz",
             .hash = "progrez-0.1.0-0YJXrvcHAgCLC8LMnQUppHj9fowlnE7I0EQo4-hHwb3n",
         },
     },

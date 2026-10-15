@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -u
+if [[ $1 == --about ]]; then echo 'coverage-verifier fixture'; exit 0; fi
+[[ $1 == test && $2 == --no-progress ]] || exit 2
+content=$(< "$3")
+if [[ $CR_TEST_MODE == reject_all ]]; then echo 'ERROR: checksum mismatch' >&2; exit 1; fi
+case "$content" in
+	detected) echo 'ERROR: checksum mismatch' >&2; exit 1 ;;
+	unsupported) echo 'ERROR: unsupported feature' >&2; exit 1 ;;
+	crash) exit 139 ;;
+	conflicting) printf 'ERROR: checksum mismatch\nERROR: out of memory\n' >&2; exit 1 ;;
+	conflict_no_lf) printf 'ERROR: checksum mismatch\nERROR: out of memory' >&2; exit 1 ;;
+	diagnostic) printf 'ERROR: %s\n' "$CR_TEST_DIAGNOSTIC" >&2; exit 1 ;;
+	core_limit)
+		if [[ $(ulimit -Sc) == 0 ]]; then echo 'ERROR: checksum mismatch' >&2
+		else echo 'ERROR: invalid argument' >&2; fi
+		exit 1 ;;
+esac
+exit 0

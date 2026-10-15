@@ -115,6 +115,11 @@ z7z --help                                        # full usage
 
 ## Status
 
+Run `nix develop -c ./corruption-coverage --output /tmp/z7z-coverage archive.7z`
+to assess seeded mutation detection across four profiles with simultaneous
+confidence bounds. See [the coverage protocol](docs/corruption-coverage.md) for
+sampling assumptions, classification, limits, and replay.
+
 This is an active work in progress. See [PLAN.md](PLAN.md) for the roadmap.
 
 ## License

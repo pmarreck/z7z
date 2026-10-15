@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -u
+root=$(cd "$(dirname "$0")/../.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+fail() { printf 'FAIL: corruption coverage real adapter: %s\n' "$*" >&2; exit 1; }
+input="$work/archive with spaces
+and newline.7z"
+cp "$root/src/fixtures/deflate/plain.7z" "$input" || fail 'copy fixture'
+bash "$root/corruption-coverage" --trials 17 --output "$work/report" "$input" > "$work/out" 2> "$work/err"
+rc=$?
+[[ $rc == 1 ]] || fail "expected insufficient sample exit 1, got $rc: $(< "$work/err")"
+jq -e '.complete and (.cells|length==4) and all(.cells[]; .requested==17 and .changed==17 and .crashes==0 and .timeouts==0 and .infrastructure==0)' "$work/report/summary.json" > /dev/null || fail 'summary accounting'
+for profile in sniper bolter shotgun nuke; do
+	jq -se 'length==17 and [.[].round]==[range(0;17)]' "$work/report/0-$profile/records.jsonl" >/dev/null || fail 'batch round identities'
+	jq -c 'select(.round==0)|.record' "$work/report/0-$profile/records.jsonl" > "$work/case.json" || fail 'extract replay'
+	corruption-reader apply --case "$work/case.json" -o "$work/replay.7z" "$input" > "$work/out" 2> "$work/err" || fail "replay $profile"
+	"$root/zig-out/bin/z7z" test --no-progress "$work/replay.7z" > "$work/out" 2> "$work/err"
+	replay_rc=$?
+	IFS=$'\t' read -r round outcome recorded_rc < "$work/report/0-$profile/outcomes.tsv"
+	[[ $round == 0 ]] || fail 'replay round'
+	case "$outcome" in accepted|detected|inconclusive) ;; *) fail 'unexpected replay outcome' ;; esac
+	[[ $replay_rc == "$recorded_rc" ]] || fail "replay exit mismatch $profile"
+done
+cmp -s "$input" "$root/src/fixtures/deflate/plain.7z" || fail 'source was changed'
+printf 'PASS: corruption coverage real adapter and replay\n'

@@ -2,6 +2,7 @@
   description = "z7z - cleanroom 7z archive format implementation in Zig";
 
   inputs = {
+    corruption-reader.url = "git+ssh://git@github.com/pmarreck/corruption_reader?ref=yolo&rev=ac62a738a17ca61a8c74f57952138972ce66b7b6";
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-utils.url = "github:numtide/flake-utils";
     zig-overlay = {
@@ -10,7 +11,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, flake-utils, zig-overlay }:
+  outputs = { self, nixpkgs, flake-utils, zig-overlay, corruption-reader }:
     flake-utils.lib.eachSystem [ "aarch64-darwin" "aarch64-linux" "x86_64-linux" ] (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
@@ -23,7 +24,7 @@
         #   1. Set zigDepsHash = "";
         #   2. Run `nix build` — it fails and prints the correct hash
         #   3. Replace zigDepsHash with the printed hash
-        zigDepsHash = "sha256-FZlRy9rXNbfjNlYaX2BMCYCUU+h+f8yTJQr3/2/fM4c=";
+        zigDepsHash = "sha256-mXIn7st6wT0BbSpi/0WuhYspDayjGQo/qORtWnPbjUU=";
 
         zigDeps = pkgs.stdenv.mkDerivation {
           pname = "z7z-zig-deps";
@@ -122,7 +123,7 @@
           version = "0.1.0";
           src = self;
 
-          nativeBuildInputs = [ zig pkgs.bash pkgs.jq pkgs.coreutils pkgs.findutils ]
+          nativeBuildInputs = [ zig pkgs.bash pkgs.jq pkgs.coreutils pkgs.findutils corruption-reader.packages.${system}.default ]
             ++ pkgs.lib.optionals isDarwin [
               pkgs.darwin.cctools
               pkgs.apple-sdk
@@ -161,6 +162,9 @@
               exit 1
             }
             bash tests/cli/codec-fixtures
+            patchShebangs tests/fixtures/coverage-reader tests/fixtures/coverage-verifier
+            bash tests/cli/corruption-coverage
+            bash tests/integration/corruption-coverage
             bash tests/integration/bzip-module-identity ${pkgs.lib.optionalString isLinux "-Dtarget=${system}-musl"}
           '';
 
@@ -190,6 +194,8 @@
 
         devShells.default = pkgs.mkShell {
           buildInputs = [
+            corruption-reader.packages.${system}.default
+            pkgs.coreutils
             zig
             pkgs._7zz
             pkgs.hyperfine

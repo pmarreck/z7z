@@ -37,7 +37,7 @@ Three-way interop verification for each feature:
 2. z7z encode -> 7z decode (integration tests with oracle binary)
 3. 7z encode -> z7z decode (integration tests with oracle binary)
 
-The [roadmap](PLAN.md#2-establish-permanent-compatibility-evidence) applies the
+The [roadmap](PLAN.md#verification-roadmap) applies the
 encoding checks where writing is supported; this milestone does not require new
 encoders. The [feature matrix](docs/coverage/feature-matrix.json) records measured
 coverage and gaps. These targets do not claim that implementation is complete.

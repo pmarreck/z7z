@@ -1,0 +1,166 @@
+#!/usr/bin/env bash
+set -u
+root=$(cd -- "$(dirname "$0")" && pwd)
+usage() {
+	printf '%s\n' 'Usage: ./corruption-coverage [--trials N] [--master SEED] [--target P] [--alpha P] [--timeout SECONDS] --output NEW_DIRECTORY FILE.7z ...' 'Defaults: 2000 trials per file/profile, seed 42, target 0.95, family alpha 0.05, timeout 30 seconds.' 'Runs sniper, bolter, shotgun, nuke. JSON summary on stdout; replay records in output directory.' 'Exit: 0 target established in every cell; 1 target not established; 2 invalid/incomplete experiment.'
+}
+die() { printf 'corruption-coverage: %s\n' "$*" >&2; exit 2; }
+trials=2000; master=42; target=0.95; alpha=0.05; seconds=30; output=
+files=()
+while (( $# )); do
+	case "$1" in
+		-h|--help) usage; exit 0 ;;
+		--trials|--master|--target|--alpha|--timeout|--output)
+			(( $# >= 2 )) || die "missing value for $1"
+			case "$1" in
+				--trials) trials=$2 ;; --master) master=$2 ;; --target) target=$2 ;;
+				--alpha) alpha=$2 ;; --timeout) seconds=$2 ;; --output) output=$2 ;;
+			esac
+			shift 2 ;;
+		--) shift; files+=("$@"); break ;;
+		-*) die "unknown option $1" ;;
+		*) files+=("$1"); shift ;;
+	esac
+done
+[[ $trials =~ ^[1-9][0-9]*$ && ${#trials} -le 7 ]] || die 'trials must be a positive integer (at most 1000000)'
+(( trials <= 1000000 )) || die 'too many trials'
+[[ $seconds =~ ^[1-9][0-9]*$ && ${#seconds} -le 5 ]] || die 'timeout must be a positive integer'
+[[ $master =~ ^(0x[0-9a-fA-F]+|[0-9]+)$ ]] || die 'invalid master seed'
+(( ${#files[@]} )) && [[ -n $output ]] || { usage >&2; exit 2; }
+ulimit -c 0 || die 'cannot disable core dumps for this run'
+reader=${Z7Z_COVERAGE_READER:-corruption-reader}
+verifier=${Z7Z_COVERAGE_Z7Z:-$root/zig-out/bin/z7z}
+for tool in jq timeout sha256sum cmp realpath "$reader" "$verifier"; do
+	command -v "$tool" >/dev/null || die "missing $tool; run in nix develop after ./build"
+done
+reader=$(realpath -- "$(command -v "$reader")") || die 'cannot resolve reader'
+verifier=$(realpath -- "$(command -v "$verifier")") || die 'cannot resolve verifier'
+jq -en --arg p "$target" --arg a "$alpha" '($p|tonumber) as $p | ($a|tonumber) as $a | $p>0 and $p<1 and $a>0 and $a<1' >/dev/null 2>&1 || die 'target and alpha must be probabilities strictly between 0 and 1'
+mkdir -- "$output" || die 'output directory must be new'
+output=$(cd -- "$output" && pwd) || die 'cannot enter output directory'
+jq -n --argjson trials "$trials" --arg seed "$master" --argjson alpha "$alpha" --argjson target "$target" --argjson seconds "$seconds" '{trials:$trials,master:$seed,alpha:$alpha,target:$target,command_timeout_seconds:$seconds,batch_size:16,profiles:["sniper","bolter","shotgun","nuke"]}' > "$output/config.json" || die 'cannot record configuration'
+scratch=$(mktemp -d) || die 'cannot create private temporary directory'
+trap 'rm -rf -- "$scratch"' EXIT
+trap 'exit 2' HUP INT TERM
+timeout --kill-after=2 "$seconds" "$reader" --about > "$output/reader-version.txt" 2>&1 || die 'reader unavailable'
+timeout --kill-after=2 "$seconds" "$verifier" --about > "$output/verifier-version.txt" 2>&1 || die 'verifier unavailable'
+sha256sum -- "$(command -v "$reader")" "$(command -v "$verifier")" > "$output/executables.sha256" || die 'cannot hash executables'
+classify() {
+	local rc=$1 line errors=0 diagnostic=
+	case "$rc" in
+		124|137) outcome=timeout; return ;;
+	esac
+	if (( rc >= 128 )); then outcome=crash; return; fi
+	outcome=infrastructure
+	while IFS= read -r line || [[ -n $line ]]; do
+		case "$line" in
+			ERROR:*) errors=$((errors+1)); diagnostic=$line ;;
+		esac
+	done < "$scratch/stderr"
+	if [[ $rc == 0 && $errors == 0 ]]; then outcome=accepted; return; fi
+	[[ $rc == 1 && $errors == 1 ]] || return
+	case "$diagnostic" in
+		'ERROR: not a 7z archive'|'ERROR: checksum mismatch'|'ERROR: truncated input'|'ERROR: structural error in archive') outcome=detected ;;
+		'ERROR: unsupported feature'|'ERROR: out of memory'|'ERROR: archive resource limit exceeded'|'ERROR: password required for encrypted archive') outcome=inconclusive ;;
+	esac
+}
+verify() {
+	timeout --kill-after=2 "$seconds" "$verifier" test --no-progress "$1" > "$scratch/stdout" 2> "$scratch/stderr"
+	rc=$?
+	classify "$rc"
+}
+# Snapshot each source once: the control, hashes and mutations see identical bytes.
+hashes=()
+for ((f=0; f<${#files[@]}; f++)); do
+	input=${files[f]}
+	[[ -f $input && -r $input ]] || die "not a readable regular file: $input"
+	cp -- "$input" "$scratch/input-$f.7z" || die 'cannot snapshot input'
+	digest=$(sha256sum < "$scratch/input-$f.7z") || die 'cannot hash input snapshot'
+	digest=${digest%% *}
+	for previous in "${hashes[@]}"; do [[ $previous != "$digest" ]] || die 'duplicate corpus bytes'; done
+	hashes+=("$digest")
+	verify "$scratch/input-$f.7z"
+	cp -- "$scratch/stderr" "$output/pristine-$f.stderr" || die 'cannot retain control'
+	[[ $outcome == accepted ]] || die "pristine input $f failed ($outcome, exit $rc)"
+	jq -nc --arg path "$input" --arg hash "$digest" --argjson file "$f" '{file:$file,input:$path,sha256:$hash,pristine:"accepted"}' >> "$output/inputs.jsonl" || die 'cannot record input'
+done
+incomplete=0
+for ((f=0; f<${#files[@]}; f++)); do
+	for profile in sniper bolter shotgun nuke; do
+		cell="$output/$f-$profile"
+		mkdir -- "$cell" || die 'cannot create case directory'
+		start=$((f * trials))
+		i=0
+		while (( i < trials )); do
+		mkdir -- "$scratch/cases" || die 'cannot create batch directory'
+		batch=$((trials-i)); (( batch <= 16 )) || batch=16
+		first=$((start+i))
+		: > "$scratch/records.jsonl" || die 'cannot initialize batch report'
+		(cd "$scratch" && unset CORRUPTION_READER_PROFILES && timeout --kill-after=2 "$seconds" "$reader" corrupt "$profile" --master "$master" --round "$first" --count "$batch" --emit tmp --null --tmp-dir "$scratch/cases" --report "$scratch/records.jsonl" "$scratch/input-$f.7z") > "$scratch/paths" 2>> "$cell/generator.stderr"
+		generator_rc=$?
+		if [[ -f $scratch/records.jsonl ]]; then
+			cat "$scratch/records.jsonl" >> "$cell/records.jsonl" || die 'cannot retain replay records'
+		fi
+		[[ $generator_rc == 0 || $generator_rc == 3 ]] || die "generator failed for $f/$profile (exit $generator_rc)"
+		jq -se --argjson n "$batch" --argjson start "$first" --arg prefix "$scratch/cases/" '
+			length == $n and ([.[].path]|unique|length) == $n and
+			all(to_entries[]; .key as $i | .value |
+				.report == 1 and .item == $i and .round == ($start+$i) and .emitted == true and
+				(.record|type) == "object" and (.path|type) == "string" and
+				(.path|contains("\u0000")|not) and
+				(.path|startswith($prefix)) and (.path|ltrimstr($prefix)|test("^[^/]+$")) and
+				((.status == "applied" and .noop == null) or
+				 (.status == "noop" and (.noop == "too_small" or .noop == "no_events" or .noop == "non_candidate"))))
+		' "$scratch/records.jsonl" > /dev/null || die 'invalid/incomplete consumer report'
+		jq -sj ' .[] | .path, "\u0000"' "$scratch/records.jsonl" > "$scratch/reported-paths" || die 'cannot read report paths'
+		cmp -s "$scratch/paths" "$scratch/reported-paths" || die 'output/report path mismatch'
+		jq -r '.status' "$scratch/records.jsonl" > "$scratch/statuses" || die 'cannot read report statuses'
+		noop_count=$(jq -s '[.[]|select(.status=="noop")]|length' "$scratch/records.jsonl")
+		if (( noop_count )); then [[ $generator_rc == 3 ]] || die 'no-op exit mismatch'; else [[ $generator_rc == 0 ]] || die 'applied exit mismatch'; fi
+		exec 3< "$scratch/statuses"
+		while IFS= read -r -d '' path; do
+			IFS= read -r state <&3 || die 'missing case status'
+			[[ -f $path && ! -L $path ]] || die 'missing or symlink case'
+			[[ $path == "$scratch/cases/"* && ${path#"$scratch/cases/"} != */* ]] || die 'case outside owned directory'
+			cmp -s "$path" "$scratch/input-$f.7z"; equal=$?
+			(( equal <= 1 )) || die 'cannot compare case bytes'
+			rc=0
+			if [[ $state == noop ]]; then
+				(( equal == 0 )) || die 'no-op changed bytes'
+				outcome=noop
+			elif (( equal == 0 )); then outcome=unchanged; incomplete=1
+			else
+				verify "$path"
+				if [[ $outcome == crash || $outcome == timeout || $outcome == infrastructure ]]; then incomplete=1; fi
+				if [[ $outcome != detected ]]; then
+					cp -- "$scratch/stderr" "$cell/$i.stderr" || die 'cannot retain diagnostic'
+					cp -- "$scratch/stdout" "$cell/$i.stdout" || die 'cannot retain diagnostic'
+				fi
+			fi
+			printf '%d\t%s\t%d\n' "$((start+i))" "$outcome" "$rc" >> "$cell/outcomes.tsv" || die 'cannot record outcome'
+			rm -- "$path" || die 'cannot clean generated case'
+			i=$((i+1))
+		done < "$scratch/paths"
+		(( i == first-start+batch )) || die 'batch output count mismatch'
+		exec 3<&-
+		rmdir -- "$scratch/cases" || die 'unreported generated files'
+		done
+		jq -Rn --arg profile "$profile" --argjson file "$f" '[inputs|split("\t")|.[1]] as $o |
+			def count($s): [$o[]|select(.==$s)]|length;
+			{file:$file,profile:$profile,requested:($o|length),detected:count("detected"),accepted:count("accepted"),
+			 inconclusive:count("inconclusive"),infrastructure:count("infrastructure"),crashes:count("crash"),timeouts:count("timeout"),noop:count("noop"),unchanged:count("unchanged")} |
+			.changed=(.requested-.noop-.unchanged)' < "$cell/outcomes.tsv" >> "$output/cells.jsonl" || die 'cannot summarize cell'
+		printf '%s/%s completed\n' "$f" "$profile" >&2
+	done
+done
+jq -s --argjson alpha "$alpha" --argjson target "$target" --arg seed "$master" --argjson trials "$trials" --argjson incomplete "$incomplete" '
+	length as $m | map(. + (if .changed == 0 then {detection_rate:null,interval:null,target_met:false} else
+		(.detected/.changed) as $p | ((2*$m/$alpha|log)/(2*.changed)|sqrt) as $e |
+		{detection_rate:$p,interval:{lower:([0,$p-$e]|max),upper:([1,$p+$e]|min)},target_met:($p-$e > $target)} end)) |
+	{schema:1,method:"Hoeffding simultaneous two-sided bounds",family_confidence:(1-$alpha),target:$target,
+	 master:$seed,trials_per_cell:$trials,complete:($incomplete==0),cells:.,target_met:(all(.[];.target_met) and $incomplete==0)}
+' "$output/cells.jsonl" > "$output/summary.json" || die 'cannot calculate confidence bounds'
+cat "$output/summary.json"
+(( incomplete == 0 )) || exit 2
+jq -e '.target_met' "$output/summary.json" >/dev/null && exit 0
+exit 1
