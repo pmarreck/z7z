@@ -4,9 +4,10 @@ Completed work: [log](docs/PLAN_LOG.md). Detailed requirements and original word
 
 ## Current Milestone
 
-- [ ] Repin BZip2 after its Progrez 531452a publication, align direct Progrez and shared-module pins, regenerate the Nix dependency hash, pass complete gates, and publish commit/hash/CI evidence to validate (requested 2026-10-14).
+- [x] Repin BZip2 after Progrez 531452a, align both manifests, pass local gates and exact-commit CI, and deliver the independently confirmed package hash to validate (done 2026-10-15 14:27 EDT; commit 34ea2b0).
+- [ ] Remove personal home paths from the 12 tracked documents and provenance files reported by validate; retain provenance meaning, validate JSON and run complete gates before publication without rewriting history (context: docs/plan_context/2026-12-02-consumer-inbox.md).
 - [x] Add ./corruption-coverage with four published profiles, pristine controls, replay, simultaneous confidence bounds and regression tests; complete 24000-case campaign and all local gates (done 2026-10-15 14:16 EDT; context: docs/corruption-coverage.md).
-- [ ] Finish the upstream-head audit after corruption-reader's unused performance-profiling dependency refreshes its nixpkgs and printable_binary pins; reader ac62a73 and production dependency updates pass local gates.
+- [ ] Review and adopt corruption-reader 0.10.0 fe464b1, recheck transitive pins, and run runner contracts, real-adapter replay and complete Nix gates; preserve side files before supporting pattern/WAT profiles (context: docs/plan_context/2026-12-02-consumer-inbox.md).
 - [ ] Adjudicate the 54 accepted mutations from the fixed-seed coverage campaign using replay and independent archive checks before classifying decoder defects (context: docs/corruption-coverage.md#measured-campaign).
 - [x] Reconcile inbox requests and plan priorities, retire completed rows, preserve explicit holds, and queue the unresolved stdin timestamp choice (done 2026-10-14 14:44 EDT).
 - [x] Fix C open ownership after handle-allocation failure; pass allocation controls, complete local gates and exact CI (done 2026-10-10 19:19 EDT; commit cc626ef).
@@ -14,6 +15,9 @@ Completed work: [log](docs/PLAN_LOG.md). Detailed requirements and original word
 
 ## Next Unblocked Work
 
+- [ ] Draft the per-finding severity audit for validate using specification, damage and producer evidence, never reader tolerance; change no routing before owner review (context: docs/plan_context/2026-12-02-consumer-inbox.md).
+- [ ] Audit six local branches and five worktree registrations for ownership, dirty files and unique commits; preserve needed work before retiring verified obsolete allocations and report counts to the coordinator (context: docs/plan_context/2026-12-02-consumer-inbox.md).
+- [ ] Compare oracle stdin metadata with the delivered epoch/0644 request, then implement the agreed defaults and timestamp/permissions options; filename selection already exists via --if/--input-filename (context: docs/plan_context/2026-12-02-consumer-inbox.md).
 - [ ] Audit corruption-probe replay definitions for sparse shotgun (8..16 distinct bits/32-byte window), dense nuke (4096-byte default), and badonkachomp; preserve historical results and add known-valid specificity controls.
 - [ ] Refine typed LZMA2 findings and byte-offset diagnostics for validate without fabricating corruption origins (context: docs/plan_context/2026-09-24-migration-context.md#task-02).
 - [ ] Cover repeated LZMA2 property changes and audit legacy LZMA property acceptance against the reader API's 4 KiB dictionary minimum and full lc/lp range.
@@ -39,7 +43,6 @@ Completed work: [log](docs/PLAN_LOG.md). Detailed requirements and original word
 
 - [ ] Resume the parked default-true archive checksum-control draft only after renewed scope authorization; preserve paired CRC/structure tests and do not count compile failures as behavioral RED (context: docs/plan_context/2026-10-10-verification-contracts.md).
 - [ ] Resolve PPMd source-lane and component-notice evidence before requesting adaptation approval; after approval require exact 7z variant, reset, memory, truncation and integration evidence before marking decoding supported (context: CODE_REVIEW.md).
-- [ ] Resolve stdin timestamp policy; retain 0644/capture-time behavior pending owner decision z7z-stdin-metadata-default revision 1 (context: docs/plan_context/2026-09-24-migration-context.md#task-64).
 
 ## Deferred Work
 
