@@ -7,6 +7,10 @@ import {runInNewContext} from 'node:vm'
 const [site, scratch] = process.argv.slice(2)
 assert.ok(existsSync(join(site, 'README.html')), 'missing interactive README')
 const html = readFileSync(join(site, 'README.html'), 'utf8')
+const footer = html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1] ?? ''
+assert.ok(footer.includes('<a href="https://usgraphics.com/products/berkeley-mono">Berkeley Mono</a> by U.S. Graphics Company.'), 'missing font credit')
+const mono = html.match(/--mono:\s*([^;}]+)/)?.[1]
+assert.equal(mono,'"Berkeley Mono", ui-monospace, monospace')
 // Ghostty focuses an absolutely positioned textarea on mouse down. Without a
 // local containing block that scrolls the page to the origin mid-selection.
 assert.ok(/#tty\s*\{[^}]*\bposition\s*:\s*relative\b/.test(html), 'anchor the keyboard input to the prompt')
@@ -38,6 +42,7 @@ const prompt=scripts.find(s=>s.includes("class ArchiveTerminal"))
 assert.ok(prompt, 'missing terminal adapter')
 runInNewContext(prompt, {
   window, document, performance:{now:()=>now}, AbortController,
+  getComputedStyle:()=>({getPropertyValue:name=>name==='--mono'?mono:''}),
   HTMLElement:EventTarget, customElements:{define:(_,ctor)=>{Host=ctor}},
   GhosttyWeb:{init:async()=>{}, Terminal}, matchMedia:()=>motion,
   ResizeObserver:class { observe() {} disconnect() {} }
@@ -49,6 +54,7 @@ host.clientWidth = 288
 host.isConnected=true
 host.screen={columns:32,command:'verify',lines:['OK'],input:'verfy',row:0,column:8,failed:false}
 await host.start()
+assert.equal(host.term.options.fontFamily,mono)
 assert.equal(host.term.options.cursorBlink,false,'no competing Ghostty timer')
 assert.ok(host.term.frame.endsWith('\x1b[3;9H'),'paint the real insertion cell')
 function sample(offset,x=8){

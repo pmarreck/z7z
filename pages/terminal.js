@@ -24,6 +24,7 @@ class ArchiveTerminal extends HTMLElement {
 
   async start() {
     await GhosttyWeb.init()
+    await document.fonts?.ready
     if (!this.isConnected) return
     // Ghostty's default focus() also schedules a second focus. Only the page
     // may request initial focus; canvas clicks still target the keyboard.
@@ -32,7 +33,7 @@ class ArchiveTerminal extends HTMLElement {
     }
     const term=new Terminal({
       cols:32, rows:9, fontSize:14, scrollback:0, cursorBlink:false,
-      fontFamily:'"Berkeley Mono", "DejaVu Sans Mono", monospace',
+      fontFamily:getComputedStyle(this).getPropertyValue('--mono').trim(),
       theme:{background:'#193549',foreground:'#fff',green:'#9eff80',yellow:'#ffdc61',red:'#ff9784',cursor:'#f9c859'}
     })
     term.open(this)

@@ -26,6 +26,11 @@ script-free fallback. Do not change the native CLI, Zig API or C ABI.
 
 ## Editor integration gate
 
+The Elm lab shipped in `31de4e8` with a lab-specific ASCII prompt and
+cursor pass. The optimized build, 65 Elm tests, elm-review, browser checks
+at 320, 390, 1360 and 3440 pixels, and all 14 independent archive round
+trips passed. Recheck those contracts when replacing the local modules.
+
 The shared editor and renderer have not yet published a tested revision.
 Pin their immutable sources and license in Nix before switching the live
 prompt. Use the opaque LineEditor API for split escape sequences, printable

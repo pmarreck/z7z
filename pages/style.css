@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{--ink:#182735;--weak:#4c5e6b;--line:#ced9df;--teal:#00766b;--mono:"Berkeley Mono",ui-monospace,"DejaVu Sans Mono",monospace}
+:root{--ink:#182735;--weak:#4c5e6b;--line:#ced9df;--teal:#00766b;--mono:"Berkeley Mono", ui-monospace, monospace}
 body{margin:0;background:#f6f8fa;color:var(--ink);font:16px/1.55 system-ui,sans-serif}
 header{background:white;border-bottom:1px solid var(--line)}
 nav,main,footer{width:min(100% - 48px,1000px);margin:auto}
@@ -79,7 +79,8 @@ summary:hover,summary:focus-visible,details[open]>summary{color:var(--teal)}
 summary:hover,summary:focus-visible{background:#e3f4f1}
 details[open]>summary{margin-bottom:0;border-bottom:1px solid var(--line)}
 details pre{font-size:12px;margin-top:16px}
-footer{padding:20px 0 32px;border-top:1px solid var(--line)}
+footer{padding:20px 0 32px;border-top:1px solid var(--line);flex-wrap:wrap}
+.credit{color:var(--weak);font:14px/1.5 system-ui,sans-serif}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .icon{display:inline-block;width:18px;height:18px;background:currentColor;mask-size:contain;mask-repeat:no-repeat;flex:none}
 .primary,.reference{min-width:0}
@@ -108,6 +109,7 @@ label{height:54px}
 #actions button{padding:0 5px}
 }
 @media(max-width:740px){
+.credit{order:3;flex-basis:100%}
 nav,main,footer{width:min(100% - 28px,540px)}
 nav{gap:16px;font-size:13px;min-height:56px}
 .brand{font-size:21px;gap:4px}
