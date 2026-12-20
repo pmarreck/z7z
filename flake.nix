@@ -110,6 +110,7 @@
       in {
         packages = {
           default = z7z;
+          pages = import ./pages { inherit pkgs zig zigDeps self; };
         } // pkgs.lib.optionalAttrs (system == "x86_64-linux") {
           aarch64-macos = mkCrossPackage "aarch64-macos";
           aarch64-linux-musl = mkCrossPackage "aarch64-linux-musl";

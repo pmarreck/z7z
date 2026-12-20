@@ -1,0 +1,23 @@
+<svg viewBox="0 0 216 174" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle fill="#a5c8c5" cx="5" cy="5" r=".9"/></pattern>
+<g id="layer" stroke="#123e45" stroke-width="3" stroke-linejoin="round">
+<path d="M32 54 106 22 183 52 183 74 108 107 32 76Z" fill="currentColor"/>
+<path d="M108 85 183 52V74L108 107Z" fill="#122d42" fill-opacity=".24"/>
+<path d="M32 54 106 22 183 52 108 85Z" fill="currentColor"/>
+<path d="M32 54 106 22 183 52 108 85Z" fill="white" fill-opacity=".35"/>
+<path d="m43 66 17 7" fill="none" stroke-width="4" stroke-linecap="round"/>
+</g></defs>
+<path fill="url(#dots)" d="M0 12H216V165H0Z"/>
+<path fill="#c1deda" d="m19 123 86-35 95 31-88 44Z"/>
+<use href="#layer" color="#37b8a6" y="49"/>
+<use href="#layer" color="#f5b856" y="21"/>
+<use href="#layer" color="#60caca" y="-7"/>
+<g stroke="#123e45" stroke-width="3" stroke-linejoin="round">
+<path fill="#234755" d="m62 34 21-9 79 30v77l-21 9V65Z"/>
+<path stroke="#e9fbf2" stroke-width="5" d="m75 30 4 4m8 1 4 4m8 1 4 4m8 1 4 4m8 1 4 4m8 1 4 4m11 8 6-3m-9 12 6-3m-3 11 6-3m-9 12 6-3m-3 11 6-3"/>
+<path fill="#ffca68" d="m144 108 15-7 3 27-20 9Z"/>
+<path stroke-width="4" d="m148 127 8-4"/>
+</g>
+<path fill="none" stroke="#00897e" stroke-width="2" d="M23 28h12m-6-6v12m156 64h14m-7-7v14m-18-85h10m-5-5v10"/>
+</svg>

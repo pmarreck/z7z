@@ -5,6 +5,7 @@ AGENTS.md
 CLAUDE.md
 .DS_Store
 result
+result-pages
 zig-pkg/
 .direnv/
 MECHATRON_PRIME_CI.md

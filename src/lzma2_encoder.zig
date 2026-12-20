@@ -980,7 +980,7 @@ pub fn compressWithThreads(data: []const u8, dict_size: u32, nice_len: u32, thre
     // Parallel compression for large inputs on multi-core machines
     // thread_count: 0 = auto, 1 = force single, N = use N threads
     const MIN_PARALLEL_SIZE = 1 << 20; // 1MB
-    if (thread_count != 1 and data.len >= MIN_PARALLEL_SIZE) {
+    if (!@import("builtin").single_threaded and thread_count != 1 and data.len >= MIN_PARALLEL_SIZE) {
         const cpu_count: usize = if (thread_count > 0) @intCast(thread_count) else (std.Thread.getCpuCount() catch 1);
         if (cpu_count > 1) {
             const num_blocks = @min(cpu_count, data.len / MIN_PARALLEL_SIZE);

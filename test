@@ -6,6 +6,14 @@ set -u
 
 FAILURES=0
 
+echo "=== Browser archive and 7zz interop ==="
+if nix build --no-link .#pages; then
+	echo "PASS: interactive README build and archive checks"
+else
+	echo "FAIL: interactive README"
+	((FAILURES++))
+fi
+
 echo "=== Corruption coverage runner contracts ==="
 if nix develop -c tests/cli/corruption-coverage; then
 	echo "PASS: corruption coverage runner"
