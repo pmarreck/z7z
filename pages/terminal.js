@@ -15,6 +15,15 @@ async function openPrompt(container, onLine) {
   })
   term.open(container)
   term.opened=true
+  // Ghostty accepts keys on either the host or its internal textarea.
+  function syncCursor() {
+    term.options.cursorBlink = document.hasFocus() && container.matches(':focus-within')
+  }
+  container.addEventListener('focusin',syncCursor)
+  container.addEventListener('focusout',syncCursor)
+  window.addEventListener('focus',syncCursor)
+  window.addEventListener('blur',syncCursor)
+  syncCursor()
   container.setAttribute('aria-label','Archive demo prompt')
   container.querySelector('textarea')?.setAttribute('aria-label','Archive demo command')
   let line='', last=[]

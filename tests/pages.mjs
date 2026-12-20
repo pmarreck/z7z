@@ -2,10 +2,49 @@ import assert from 'node:assert/strict'
 import {readFileSync, existsSync, writeFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {join} from 'node:path'
+import {runInNewContext} from 'node:vm'
 
 const [site, scratch] = process.argv.slice(2)
 assert.ok(existsSync(join(site, 'README.html')), 'missing interactive README')
 const html = readFileSync(join(site, 'README.html'), 'utf8')
+
+// Drive the bundled prompt through both focus boundaries without a browser timer.
+const window = new EventTarget()
+const host = new EventTarget()
+let active = true, inside = true, options
+host.matches = selector => selector === ':focus-within' && inside
+host.setAttribute = () => {}
+host.querySelector = () => null
+host.clientWidth = 288
+class Terminal {
+  constructor(config) {
+    this.cols = config.cols
+    this.options = options = {cursorBlink:false, ...config}
+  }
+  open() {}
+  onData() {}
+}
+const prompt = html.match(/<script>([^<]*async function openPrompt\b[\s\S]*?)<\/script>/)
+assert.ok(prompt, 'missing terminal script')
+await runInNewContext(prompt[1] + '\nopenPrompt(host, () => {})', {
+  window, host, document:{hasFocus:()=>active},
+  GhosttyWeb:{init:async()=>{}, Terminal},
+  ResizeObserver:class { observe() {} },
+})
+assert.equal(options.cursorBlink,true,'initial terminal focus')
+for(const [target,event,focused,within] of [
+  [window,'blur',false,true], [window,'focus',true,true],
+  [host,'focusout',true,false], [window,'focus',true,false],
+  [host,'focusin',true,true], [window,'blur',false,true],
+  [host,'focusin',false,true], [window,'focus',true,true],
+]){
+  active=focused
+  inside=within
+  target.dispatchEvent(new Event(event))
+  assert.equal(options.cursorBlink,active && inside,event)
+}
+console.log('PASS: terminal blink follows both prompt and document focus')
+
 const kernel = html.match(/<script type="application\/octet-stream" id="kernel">([A-Za-z0-9+/=]+)<\/script>/)
 assert.ok(kernel, 'a real archive kernel must ship with the page')
 const wasm = new WebAssembly.Module(Buffer.from(kernel[1], 'base64'))
