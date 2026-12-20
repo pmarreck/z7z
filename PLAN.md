@@ -4,6 +4,9 @@ Completed work: [log](docs/PLAN_LOG.md). Detailed requirements and original word
 
 ## Current Milestone
 
+- [ ] Move the archive lab to Elm. Preserve both public URLs, static HTML and the no-upload Wasm engine. Verify optimized builds, command handling, responsive views and elm-review. (impact: 6, exposure: 9, upfront: 7, carrying: 4, context: docs/plan_context/archive-lab.md, id: 01a294df89c4744abd7e7f54d1c2dfd7)
+- [ ] Integrate the shared Elm line editor and Ghostty renderer. The z7z maintainer will pin the tested xattr_stream release when published, then verify insertion, pulse and selection before deployment. (impact: 5, exposure: 9, upfront: 5, carrying: 3, context: docs/plan_context/archive-lab.md, id: 01a294df89c47f838ceceb834f3a40b4)
+
 - [x] Build and publish the interactive README with bounded local 7z creation, inspection, verification and independent replay checks, then verify Pages and link it from GitHub. (impact: 5, exposure: 8, upfront: 6, carrying: 3, done: 2026-12-20T09:44:19.156834963-05:00, commit: a0ab648, id: 01a293cae3067ca186c7791327417e4b)
 
 - [x] Repin BZip2 after Progrez 531452a, align both manifests, pass local gates and exact-commit CI, and deliver the independently confirmed package hash to validate (done 2026-10-15 14:27 EDT; commit 34ea2b0).
