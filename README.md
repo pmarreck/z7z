@@ -5,6 +5,8 @@
 
 Check a 7z archive before extracting it. z7z is a cleanroom Zig implementation with a command line and C API for creating, listing, testing and extracting archives. The Zig API can verify contents without keeping the decoded files in memory.
 
+[Try the 7z archive lab](https://pmarreck.github.io/z7z/README.html) to compress sample files in your browser, flip a bit and see the CRC check catch it.
+
 Run `nix build` in the repository root, then list the two files in the included Deflate sample.
 
 ```console

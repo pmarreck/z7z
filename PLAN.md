@@ -4,6 +4,8 @@ Completed work: [log](docs/PLAN_LOG.md). Detailed requirements and original word
 
 ## Current Milestone
 
+- [x] Build and publish the interactive README with bounded local 7z creation, inspection, verification and independent replay checks, then verify Pages and link it from GitHub. (impact: 5, exposure: 8, upfront: 6, carrying: 3, done: 2026-12-20T09:44:19.156834963-05:00, commit: a0ab648, id: 01a293cae3067ca186c7791327417e4b)
+
 - [x] Repin BZip2 after Progrez 531452a, align both manifests, pass local gates and exact-commit CI, and deliver the independently confirmed package hash to validate (done 2026-10-15 14:27 EDT; commit 34ea2b0).
 - [ ] Remove personal home paths from the 12 tracked documents and provenance files reported by validate; retain provenance meaning, validate JSON and run complete gates before publication without rewriting history (context: docs/plan_context/2026-12-02-consumer-inbox.md).
 - [x] Add ./corruption-coverage with four published profiles, pristine controls, replay, simultaneous confidence bounds and regression tests; complete 24000-case campaign and all local gates (done 2026-10-15 14:16 EDT; context: docs/corruption-coverage.md).
