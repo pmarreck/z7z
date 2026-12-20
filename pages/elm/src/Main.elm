@@ -8,6 +8,7 @@ import Html.Events exposing (on)
 import Json.Decode as D
 import Json.Encode as E
 import Lab exposing (Lab)
+import LineEditor exposing (Editor)
 import Prompt
 import Workspace
 
@@ -25,7 +26,7 @@ type Model
 
 type alias Session =
     { lab : Lab
-    , editor : Prompt.Editor
+    , editor : Editor
     , sizes : List Int
     , columns : Int
     }
@@ -41,11 +42,6 @@ type Msg
     | Received D.Value
     | TerminalError String
     | Resize Int
-
-
-blank : Prompt.Editor
-blank =
-    Prompt.empty
 
 
 main : Program D.Value Model Msg
@@ -67,7 +63,7 @@ init flags =
                     ( lab, effect ) =
                         Lab.initial 0
                 in
-                ( Live { lab = lab, editor = blank, sizes = sizes, columns = 32 }, send effect )
+                ( Live { lab = lab, editor = Prompt.empty, sizes = sizes, columns = 32 }, send effect )
 
             else
                 ( Unavailable "Invalid fixture sizes.", Cmd.none )
@@ -102,7 +98,7 @@ update msg model =
                 apply ( lab, effect ) =
                     ( Live { session | lab = lab }, send effect )
 
-                edit : Prompt.Editor -> ( Model, Cmd Msg )
+                edit : Editor -> ( Model, Cmd Msg )
                 edit editor =
                     ( Live { session | editor = editor }, Cmd.none )
             in
@@ -141,7 +137,7 @@ update msg model =
                             execute line { session | editor = editor }
 
                         _ ->
-                            execute "" { session | editor = blank }
+                            execute "" { session | editor = Prompt.empty }
 
                 Paste chunk ->
                     edit (Prompt.paste chunk session.editor)
@@ -166,10 +162,10 @@ execute invocation session =
         ( lab, effect ) =
             Lab.submit invocation session.lab
 
-        editor : Prompt.Editor
+        editor : Editor
         editor =
             if String.toLower (String.trim invocation) == "reset" then
-                blank
+                Prompt.empty
 
             else
                 session.editor
@@ -194,9 +190,9 @@ view model =
 terminal : Session -> Html Msg
 terminal session =
     let
-        snapshot : Prompt.Input
+        snapshot : { text : String, cursor : Int }
         snapshot =
-            Prompt.snapshot session.editor
+            LineEditor.snapshot session.editor
 
         position : { row : Int, column : Int }
         position =
@@ -205,7 +201,8 @@ terminal session =
         screen : E.Value
         screen =
             E.object
-                [ ( "command", E.string session.lab.invocation )
+                [ ( "prefix", E.string Prompt.prefix )
+                , ( "command", E.string session.lab.invocation )
                 , ( "lines", E.list E.string session.lab.lines )
                 , ( "input", E.string snapshot.text )
                 , ( "row", E.int position.row )

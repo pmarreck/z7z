@@ -31,11 +31,14 @@ cursor pass. The optimized build, 65 Elm tests, elm-review, browser checks
 at 320, 390, 1360 and 3440 pixels, and all 14 independent archive round
 trips passed. Recheck those contracts when replacing the local modules.
 
-The shared editor and renderer have not yet published a tested revision.
-Pin their immutable sources and license in Nix before switching the live
-prompt. Use the opaque LineEditor API for split escape sequences, printable
-ASCII, a bounded history with draft recovery and cursor-aware paste.
-Keep commands, theme, prompt and limits here. Do not fork the editor.
+The lab pins xattr_stream LineEditor v1 and its MIT notice at `e847b17`
+in Nix. The shared editor handles printable ASCII, split escape sequences,
+history, draft recovery and cursor-aware paste. The lab supplies its prompt,
+96-character limit, 30 history entries, Ctrl+A/E aliases and pasted
+argument separators. No sibling checkout is required.
+
+Keep the existing cursor pass until a tested renderer revision is published.
+Pin the renderer and license separately, keeping commands and theme here.
 
 - Enter `verfy`, press Left twice, insert `i`, then Enter. Compare the
   submitted command and outcome with direct `verify`. Check painted cells

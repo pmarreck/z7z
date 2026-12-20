@@ -1,4 +1,4 @@
-{ pkgs, lineEditor ? null }:
+{ pkgs, lineEditor }:
 let
   inherit (pkgs) elmPackages;
   fs = pkgs.lib.fileset;

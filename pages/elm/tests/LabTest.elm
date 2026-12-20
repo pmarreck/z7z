@@ -4,6 +4,7 @@ import Command
 import Expect
 import Json.Encode as E
 import Lab exposing (Lab, Phase(..))
+import LineEditor
 import Prompt
 import Test exposing (Test, describe, test)
 
@@ -98,12 +99,25 @@ suite =
                     |> Prompt.feed "D\u{001B}[Di\u{000D}"
                     |> Tuple.second
                     |> Expect.equal [ "verify" ]
+        , test "split CRLF submits one command, even across key chunks" <|
+            \_ ->
+                let
+                    ( editor, submitted ) =
+                        Prompt.feed "inspect\u{000D}" Prompt.empty
+                in
+                Expect.equal ( [ "inspect" ], [ "verify" ] )
+                    ( submitted, Tuple.second (Prompt.feed "\nverify\u{000D}\n" editor) )
+        , test "Ctrl+A and Ctrl+E edit both ends of a command" <|
+            \_ ->
+                Prompt.feed "erif\u{0001}v\u{0005}y\u{000D}" Prompt.empty
+                    |> Tuple.second
+                    |> Expect.equal [ "verify" ]
         , test "paste, both deletes and a boundary preserve the suffix" <|
             \_ ->
                 Prompt.feed "viXfy\u{001B}[H\u{007F}\u{001B}[C\u{001B}[C\u{007F}\u{001B}[3~" Prompt.empty
                     |> Tuple.first
                     |> Prompt.paste "eri"
-                    |> Prompt.snapshot
+                    |> LineEditor.snapshot
                     |> Expect.equal { text = "verify", cursor = 4 }
         , test "history restores the draft and its insertion cell across wraps" <|
             \_ ->
@@ -120,7 +134,7 @@ suite =
                     |> Prompt.feed "5D"
                     |> Tuple.first
                     |> Prompt.paste "\tnotes.txt\nstation.json"
-                    |> Prompt.snapshot
+                    |> LineEditor.snapshot
                     |> .text
                     |> Expect.equal "copy notes.txt station.json"
         ]

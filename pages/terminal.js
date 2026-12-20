@@ -2,7 +2,6 @@
 // Ghostty's keyboard input live inside this custom element.
 const paper = [25,53,73]
 const gold = [249,200,89]
-const prefix = '7z > '
 const mix = (a,b,t) => a.map((v,i)=>Math.round(v+(b[i]-v)*t))
 
 class ArchiveTerminal extends HTMLElement {
@@ -101,7 +100,7 @@ class ArchiveTerminal extends HTMLElement {
   }
 
   paint() {
-    const {columns,command,lines,input,row,column,failed}=this.model
+    const {prefix,columns,command,lines,input,row,column,failed}=this.model
     const term=this.term
     if (term.cols!==columns) term.resize(columns,term.rows)
     const output=[]

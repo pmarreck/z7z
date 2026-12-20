@@ -15,11 +15,10 @@ let
 in
 ''
   export HOME="$TMPDIR"
-'' + elmHome + lib.optionalString (lineEditor != null) ''
-  # The caller supplies the fixed-output file, not its containing directory.
+'' + elmHome + ''
   if [ -e src/LineEditor.elm ]; then
     echo "Both local and shared LineEditor.elm supplied" >&2
     exit 1
   fi
-  cp "${lineEditor}" src/LineEditor.elm
+  cp "${lineEditor.source}" src/LineEditor.elm
 ''

@@ -1,5 +1,5 @@
 # Offline production bundle for the archive lab.
-{ pkgs, lineEditor ? null }:
+{ pkgs, lineEditor }:
 let
   fs = pkgs.lib.fileset;
 in
@@ -25,5 +25,7 @@ pkgs.stdenvNoCC.mkDerivation {
       printf '\n%s\n' "elm/$(basename "$(dirname "$package")")"
       cat "$package"/LICENSE*
     done > "$out/notices"
+    printf '\nxattr_stream LineEditor v1\n' >> "$out/notices"
+    cat ${lineEditor.license} >> "$out/notices"
   '';
 }

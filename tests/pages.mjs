@@ -7,6 +7,7 @@ import {runInNewContext} from 'node:vm'
 const [site, scratch] = process.argv.slice(2)
 assert.ok(existsSync(join(site, 'README.html')), 'missing interactive README')
 const html = readFileSync(join(site, 'README.html'), 'utf8')
+assert.ok(html.includes('xattr_stream LineEditor v1\nMIT License\n\nCopyright (c) 2025 Peter Marreck'), 'missing shared editor notice')
 const footer = html.match(/<footer>([\s\S]*?)<\/footer>/)?.[1] ?? ''
 assert.ok(footer.includes('<a href="https://usgraphics.com/products/berkeley-mono">Berkeley Mono</a> by U.S. Graphics Company.'), 'missing font credit')
 const mono = html.match(/--mono:\s*([^;}]+)/)?.[1]
@@ -52,7 +53,7 @@ host.matches = selector => selector === ':focus-within' && inside
 host.querySelector = () => null
 host.clientWidth = 288
 host.isConnected=true
-host.screen={columns:32,command:'verify',lines:['OK'],input:'verfy',row:0,column:8,failed:false}
+host.screen={prefix:'7z > ',columns:32,command:'verify',lines:['OK'],input:'verfy',row:0,column:8,failed:false}
 await host.start()
 assert.equal(host.term.options.fontFamily,mono)
 assert.equal(host.term.options.cursorBlink,false,'no competing Ghostty timer')

@@ -5,6 +5,7 @@ import Html exposing (Html, button, div, fieldset, h2, input, label, legend, out
 import Html.Attributes exposing (attribute, checked, class, disabled, id, style, type_, value)
 import Html.Events exposing (onClick)
 import Lab exposing (Lab, Phase(..), Report, Verdict(..))
+import Prompt
 
 
 type alias Actions msg =
@@ -153,10 +154,10 @@ view actions sizes lab prompt =
                 ]
             , prompt
             , Html.pre [ class "sr", id "text", attribute "aria-live" "polite" ]
-                [ text (String.join "\n" (("7z > " ++ lab.invocation) :: lab.lines)) ]
+                [ text (String.join "\n" ((Prompt.prefix ++ lab.invocation) :: lab.lines)) ]
             , p []
                 [ text "At "
-                , Html.code [] [ text "7z >" ]
+                , Html.code [] [ text (String.trimRight Prompt.prefix) ]
                 , text " try "
                 , Html.code [] [ text "create -1 sample.7z notes.txt" ]
                 , text " or "

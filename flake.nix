@@ -16,7 +16,18 @@
       let
         pkgs = nixpkgs.legacyPackages.${system};
         zig = zig-overlay.packages.${system}."0.16.0";
-        elmApp = import ./pages/elm { inherit pkgs; };
+        editorBase = "https://raw.githubusercontent.com/pmarreck/xattr_stream/e847b1792e4ebeab56bbdd3c4432c43632c28b23/web/shared/ghostty/v1";
+        lineEditor = {
+          source = pkgs.fetchurl {
+            url = "${editorBase}/LineEditor.elm";
+            hash = "sha256-+H6eCpHD1NW6vtiRHkPFMDZdXzPGyyDT5eCYjaQPxmc=";
+          };
+          license = pkgs.fetchurl {
+            url = "${editorBase}/LICENSE";
+            hash = "sha256-Iz258IS7MCPDDBtGWsLOo6GMHKr2vEVcyrMWx/IxYnY=";
+          };
+        };
+        elmApp = import ./pages/elm { inherit pkgs lineEditor; };
         isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
         isLinux = pkgs.stdenv.hostPlatform.isLinux;
 
@@ -120,7 +131,7 @@
           x86_64-windows-gnu = mkCrossPackage "x86_64-windows-gnu";
         };
 
-        checks.elm = import ./pages/elm/checks.nix { inherit pkgs; };
+        checks.elm = import ./pages/elm/checks.nix { inherit pkgs lineEditor; };
         checks.elm-build = elmApp;
         checks.test = pkgs.stdenv.mkDerivation {
           pname = "z7z-test";
