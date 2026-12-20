@@ -145,7 +145,7 @@ for ((f=0; f<${#files[@]}; f++)); do
 		exec 3<&-
 		rmdir -- "$scratch/cases" || die 'unreported generated files'
 		done
-		jq -Rn --arg profile "$profile" --argjson file "$f" '[inputs|split("\t")|.[1]] as $o |
+		jq -Rnc --arg profile "$profile" --argjson file "$f" '[inputs|split("\t")|.[1]] as $o |
 			def count($s): [$o[]|select(.==$s)]|length;
 			{file:$file,profile:$profile,requested:($o|length),detected:count("detected"),accepted:count("accepted"),
 			 inconclusive:count("inconclusive"),infrastructure:count("infrastructure"),crashes:count("crash"),timeouts:count("timeout"),noop:count("noop"),unchanged:count("unchanged")} |

@@ -15,6 +15,8 @@ run() {
 run mixed
 check test "$status" -eq 1
 check jq -e '.cells | length == 4' "$tmp/mixed/summary.json"
+check test "$(wc -l < "$tmp/mixed/cells.jsonl")" -eq 4
+check jq -Rse 'split("\n") as $lines | $lines[-1] == "" and ([$lines[:-1][] | fromjson] == ($summary[0].cells | map(del(.interval,.target_met,.detection_rate))))' --slurpfile summary "$tmp/mixed/summary.json" "$tmp/mixed/cells.jsonl"
 check jq -e 'all(.cells[]; .detected == 1 and .accepted == 1 and .inconclusive == 1 and .noop == 1 and .changed == 3 and .target_met == false)' "$tmp/mixed/summary.json"
 check jq -e 'all(.cells[]; .detection_rate == (1/3))' "$tmp/mixed/summary.json"
 run reject_all
