@@ -16,6 +16,7 @@
       let
         pkgs = nixpkgs.legacyPackages.${system};
         zig = zig-overlay.packages.${system}."0.16.0";
+        elmApp = import ./pages/elm { inherit pkgs; };
         isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
         isLinux = pkgs.stdenv.hostPlatform.isLinux;
 
@@ -110,7 +111,7 @@
       in {
         packages = {
           default = z7z;
-          pages = import ./pages { inherit pkgs zig zigDeps self; };
+          pages = import ./pages { inherit pkgs zig zigDeps self elmApp; };
         } // pkgs.lib.optionalAttrs (system == "x86_64-linux") {
           aarch64-macos = mkCrossPackage "aarch64-macos";
           aarch64-linux-musl = mkCrossPackage "aarch64-linux-musl";
@@ -119,6 +120,8 @@
           x86_64-windows-gnu = mkCrossPackage "x86_64-windows-gnu";
         };
 
+        checks.elm = import ./pages/elm/checks.nix { inherit pkgs; };
+        checks.elm-build = elmApp;
         checks.test = pkgs.stdenv.mkDerivation {
           pname = "z7z-test";
           version = "0.1.0";

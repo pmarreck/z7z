@@ -6,6 +6,7 @@ CLAUDE.md
 .DS_Store
 result
 result-pages
+elm-stuff/
 zig-pkg/
 .direnv/
 MECHATRON_PRIME_CI.md

@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 
-const [kernel,out,ref,count] = process.argv.slice(2)
+const [kernel,out,ref,count,elm] = process.argv.slice(2)
 const read = path => fs.readFileSync(path,'utf8')
 const repo = 'https://github.com/pmarreck/z7z'
 const root = 'https://pmarreck.github.io/z7z/'
@@ -20,21 +20,20 @@ const n=z.create(7,1)
 assert.equal(z.verify(),1)
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const markup=p=>execFileSync('pandoc',['-f','gfm','-t','html5','--wrap=none'],{input:p,encoding:'utf8'})
-const fields = ['notes.txt','readings.csv','station.json']
-const total=fields.reduce((s,_,i)=>s+z.lengthOf(i),0)
+const sizes = [0,1,2].map(i=>z.lengthOf(i))
+const total=sizes.reduce((sum,size)=>sum+size,0)
 const icon=name=>read('icons/icons/'+name+'.svg').replace('<svg','<svg aria-hidden="true"')
-const files=fields.map((name,i)=>{
-  const size=z.lengthOf(i)
-  return '<label><input type="checkbox" checked value="'+name+'" data-size="'+size+'">'+
-    icon(['file-text','table','file-json'][i])+name+'<span>'+size.toLocaleString('en-US')+' B</span></label>'
-}).join('\n')
+const svg=source=>'url("data:image/svg+xml;base64,'+Buffer.from(source).toString('base64')+'")'
+const icons=['file-text','table','file-json','archive','rotate-ccw','square','files','shield-check','zap','terminal']
+const media=icons.map(name=>'.icon-'+name+'{mask-image:'+svg(icon(name))+'}').join('\n')
 const metadata={schema:1,kind:'guide',title:'z7z archive lab',revision:ref||null,build:rev,
   sources:[repo+'/blob/'+source+'/README.md'],demo:'archive',language:'en'}
 const licenses = [
   'z7z and bzip2z (MIT)\n'+read('LICENSE'),
   'Zig and Ghostty (MIT)\n'+read('LICENSE').replace(/^Copyright.*$/m,'Copyright (c) Zig contributors\nCopyright (c) 2024 Mitchell Hashimoto, Ghostty contributors'),
   'ghostty-web 0.4.0\n'+read('ghostty/LICENSE'),
-  'Lucide 0.468.0\n'+read('icons/LICENSE')
+  'Lucide 0.468.0\n'+read('icons/LICENSE'),
+  'Elm packages\n'+read(elm+'/notices')
 ]
 const pieces={
   META:JSON.stringify(metadata).replaceAll('<','\\u003c'),
@@ -45,7 +44,9 @@ const pieces={
   KERNEL:wasm.toString('base64'),LICENSE:escape(licenses.join('\n')),
   GHOSTTY:read('ghostty/dist/ghostty-web.umd.cjs'),TERMINAL:read('pages/terminal.js'),
   APP:read('pages/app.js'),WORKER:read('pages/worker.js'),CSS:read('pages/style.css'),
-  MARK:read('pages/mark.svg'),ART:read('pages/stack.svg'),FILES:files
+  MARK:read('pages/mark.svg'),ART:read('pages/stack.svg'),SIZES:JSON.stringify(sizes),
+  MEDIA:media+'\n.stack{background-image:'+svg(read('pages/stack.svg'))+'}',
+  ELM:read(elm+'/elm.min.js').replaceAll(/<\/script/gi,'<\\/script')
 }
 // @big_o {"function":"pages::render","id":"template","n":"template bytes plus inserted bytes","work":"output bytes","model":"O(n)"}
 function render(template) {

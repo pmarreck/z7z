@@ -20,24 +20,24 @@ h2{font-size:20px;line-height:1.3}
 #state{color:#395969}
 #state:before,#verdict:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor}
 #state:before{margin-right:8px;background:#1aab86}
-.intro{max-width:850px;margin:12px 0 24px;color:var(--weak);font-size:17px}
+.intro{max-width:76ch;margin:12px 0 24px;color:var(--weak);font-size:17px}
 #workspace{border:1px solid #c5d3dc;border-radius:8px;background:white;overflow:hidden;box-shadow:0 6px 20px #12395a0b}
 .bench{display:grid;grid-template-columns:46% 54%}
 .inputs,.result{min-width:0;padding:24px 30px;display:flex;flex-direction:column}
 .result{border-left:1px solid var(--line);background:#f0f7f6}
 button{font:600 14px system-ui;border:1px solid #b7c8ce;background:white;color:var(--ink);min-height:42px;border-radius:6px;cursor:pointer;justify-content:center;padding:0 12px}
 button:enabled:hover{border-color:var(--teal);background:#e4f3ef}
-button:disabled{opacity:.55;cursor:default}
+button:disabled,label:has(:disabled),input:disabled{opacity:.55;cursor:not-allowed}
 :focus-visible{outline:3px solid #ed7915;outline-offset:2px}
-#reset{border:0;padding:4px;font-weight:500;color:var(--weak);min-height:30px}
-#reset svg{width:15px}
+#reset,#cancel{border:0;padding:4px;font-weight:500;color:var(--weak);min-height:30px}
+#reset .icon,#cancel .icon{width:15px}
 fieldset{padding:0;border:0;margin:10px 0 0;min-width:0}
 label{gap:12px;cursor:pointer;font:14px var(--mono);height:46px;border-bottom:1px solid #e3e9ed}
 input{margin:0;accent-color:var(--teal);width:17px;height:17px}
-label span{margin-left:auto;color:var(--weak);font-size:13px}
-label svg{color:#4171b8;width:20px;height:20px}
-label:nth-of-type(2) svg{color:#008578}
-label:nth-of-type(3) svg{color:#bb5a14}
+label span:last-child{margin-left:auto;color:var(--weak);font-size:13px}
+label .icon{color:#4171b8;width:20px;height:20px}
+label:nth-of-type(2) .icon{color:#008578}
+label:nth-of-type(3) .icon{color:#bb5a14}
 .method{margin:18px 0;font-size:14px}
 .method div{border-radius:6px;background:#ecf0f3;padding:3px;gap:1px}
 .method button{font:600 13px var(--mono);background:transparent;border:0;min-height:32px;border-radius:4px}
@@ -49,7 +49,7 @@ button[aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 4p
 #verdict[data-kind=bad]{color:#a23212;background:#ffe4d5}
 #verdict[data-kind=wait]{color:#425972;background:#dce7f2}
 .graphic{justify-content:center;gap:30px;flex:1}
-.graphic svg{width:41%;height:160px}
+.stack{width:41%;height:160px;background:center / contain no-repeat}
 .numbers{min-width:160px}
 #size{font-size:38px;font-weight:700;line-height:1.45;font-variant-numeric:tabular-nums}
 #ratio{font-size:15px;font-weight:600;color:var(--teal)}
@@ -64,9 +64,9 @@ button[aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 4p
 .terminal b{color:white;font-family:system-ui;font-size:14px}
 .terminal p{font-size:14px;color:#c2daef;margin-top:6px}
 .terminal code{color:#ffe37b}
-#tty{position:relative;min-height:104px;overflow:hidden}
+#tty{position:relative;display:block;min-height:153px;overflow:hidden}
 #tty,#tty [contenteditable],#tty textarea{caret-color:transparent}
-#tty:focus-within{box-shadow:0 1px #ffffff31}
+#tty:focus-within{box-shadow:0 2px #64d7c1}
 pre,code{font:14px/1.6 var(--mono)}
 pre code{font:inherit}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -74,10 +74,34 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #cli p,details p{margin:10px 0;color:var(--weak)}
 #cli pre{background:white;border:1px solid var(--line);padding:20px;margin:15px 0;border-radius:6px}
 details{padding:15px 0;border-top:1px solid var(--line)}
-summary{cursor:pointer;font-weight:600}
+summary{cursor:pointer;font-weight:600;padding:14px 0;margin:-14px 0}
+summary:hover,summary:focus-visible,details[open]>summary{color:var(--teal)}
+summary:hover,summary:focus-visible{background:#e3f4f1}
+details[open]>summary{margin-bottom:0;border-bottom:1px solid var(--line)}
 details pre{font-size:12px;margin-top:16px}
 footer{padding:20px 0 32px;border-top:1px solid var(--line)}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.icon{display:inline-block;width:18px;height:18px;background:currentColor;mask-size:contain;mask-repeat:no-repeat;flex:none}
+.primary,.reference{min-width:0}
+.primary:has(#workspace):not(:has([role=alert])) #fallback{display:none}
+#fallback{padding:10px 0;max-width:72ch}
+.result{justify-content:center;min-height:330px}
+.report{flex:1;display:flex;flex-direction:column}
+label:hover:has(:enabled){color:var(--teal)}
+.terminal .row{flex-wrap:wrap}
+.terminal #state{color:#c2daef;margin-left:auto}
+#exit{color:#ffdc61;margin-left:12px}
+#cli p,details p{max-width:76ch}
+@media(min-width:1420px){
+nav,main,footer{width:min(94%,2300px)}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(430px,1fr);gap:4%}
+.reference{align-self:start;margin-top:42px}
+#cli{padding-top:0}
+.stack{height:200px}
+.inputs,.result{padding:32px}
+.intro{margin-bottom:32px}
+label{height:54px}
+}
 @media(max-width:880px){
 .inputs,.result,.terminal{padding:18px}
 .graphic{gap:12px}
@@ -94,15 +118,16 @@ h1{font-size:30px}
 .bench{display:block}
 .result{border:0;border-top:1px solid var(--line)}
 .inputs,.result,.terminal{padding:16px}
-.graphic svg{height:130px}
+.stack{height:130px}
 #size{font-size:30px}
 .numbers{min-width:130px}
 label{height:41px;gap:8px;font-size:13px}
 .method{margin:13px 0}
 #summary,#state,#verdict,label span,footer{font-size:11px}
 #actions{gap:5px}
+#state{order:3;flex-basis:100%}
 #actions button{gap:4px;font-size:13px}
-#actions svg{width:15px}
+#actions .icon{width:15px}
 #cli pre{padding:12px;font-size:12px}
 }
-@media(max-width:370px){#actions svg,nav a:not(.brand) svg{display:none}.title{gap:4px}#state{width:100%}.result h2{font-size:16px}}
+@media(max-width:370px){#actions .icon,nav a:not(.brand) svg{display:none}.title{gap:4px}#state{width:100%}.result h2{font-size:16px}}

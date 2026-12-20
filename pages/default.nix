@@ -1,4 +1,4 @@
-{ pkgs, zig, zigDeps, self }:
+{ pkgs, zig, zigDeps, self, elmApp }:
 let
   fs = pkgs.lib.fileset;
   kernel = pkgs.runCommand "z7z-wasm" {
@@ -41,7 +41,7 @@ in pkgs.runCommand "z7z-pages" {
   tar xzf ${ghostty} -C ghostty --strip-components=1
   tar xzf ${icons} -C icons --strip-components=1
   ln -s "$src"/{pages,tests,README.md,LICENSE} .
-  node pages/generate.mjs ${kernel}/z7z.wasm "$out" "${rev}" "${count}"
+  node pages/generate.mjs ${kernel}/z7z.wasm "$out" "${rev}" "${count}" ${elmApp}
   rsvg-convert -w 180 -h 180 pages/mark.svg -o "$out/icon.png"
   rsvg-convert preview.svg -o "$out/preview.png"
   node tests/pages.mjs "$out" "$TMPDIR/scratch"

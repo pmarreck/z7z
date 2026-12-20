@@ -2,6 +2,10 @@
 checks.x86_64-linux.test
 checks.x86_64-linux.coverage
 
+# Offline Elm tests and review, then the optimized site with Wasm and 7zz checks.
+checks.x86_64-linux.elm
+packages.x86_64-linux.pages
+
 # Five supported release targets, cross-compiled by Zig on Thelio.
 packages.x86_64-linux.aarch64-macos
 packages.x86_64-linux.aarch64-linux-musl

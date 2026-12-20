@@ -22,7 +22,8 @@
 <meta name="twitter:image" content="@@ROOT@@preview.png">
 <meta name="twitter:image:alt" content="Three sample files compressed into a 7z archive with z7z">
 <script type="application/json" id="frontmatter">@@META@@</script>
-<style>@@CSS@@</style>
+<style>@@CSS@@
+@@MEDIA@@</style>
 </head>
 <body>
 <header><nav aria-label="Main">
@@ -30,42 +31,13 @@
 <a href="#cli">CLI example</a><a href="@@REPO@@">@@github@@ GitHub ↗</a>
 </nav></header>
 <main id="lab">
-<div class="title"><h1>7z archive lab</h1><span id="state">CLI example</span></div>
+<div class="primary">
+<div class="title"><h1>7z archive lab</h1></div>
 <div class="intro">@@LEAD@@</div>
 <div id="fallback"><p>@@EXAMPLE@@</p></div>
-<section id="workspace" hidden aria-label="Interactive archive">
-<div class="bench">
-<div class="inputs">
-<div class="row"><h2>Source files</h2><button id="reset">@@rotate-ccw@@ Reset</button></div>
-<fieldset id="files"><legend class="sr">Select synthetic files</legend>
-@@FILES@@
-</fieldset>
-<div class="row method"><b>Method</b><div role="group" aria-label="Archive method">
-<button data-method="1" aria-pressed="true">LZMA2</button><button data-method="0" aria-pressed="false">Copy</button>
-</div></div>
-<button id="create">@@archive@@ Create archive</button>
+<div id="app"></div>
 </div>
-<div class="result">
-<div class="row"><h2>sample.7z</h2><span id="verdict" role="status"></span></div>
-<div class="graphic">@@ART@@
-<div class="numbers"><div id="method"></div><output id="size"></output><div id="ratio"></div></div>
-</div>
-<div class="bar"><span></span></div>
-<div class="row" id="summary"></div>
-<div id="actions">
-<button id="inspect">@@files@@ Inspect</button>
-<button id="verify">@@shield-check@@ Verify</button>
-<button id="flip">@@zap@@ <span>Flip bit</span></button>
-</div>
-</div>
-</div>
-<div class="terminal">
-<div class="row"><b>@@terminal@@ Demo terminal</b><span>Ghostty</span></div>
-<div id="tty"></div>
-<pre class="sr" aria-live="polite" id="text"></pre>
-<p>At <code>7z &gt;</code> type <code>create</code>, <code>inspect</code>, <code>verify</code>, <code>flip</code> or <code>reset</code>. Only the sample files exist here.</p>
-</div>
-</section>
+<div class="reference">
 <section id="cli"><h2>Command line</h2>
 <p>Build from the <a href="@@REPO@@">source repository</a> with <code>nix build</code>.</p>
 <pre><code>@@CONSOLE@@</code></pre>
@@ -74,13 +46,16 @@
 <details><summary>How the demo works</summary>
 <p>Choose synthetic files, then create an archive. LZMA2 compresses the data. Copy stores it unchanged, so headers make the archive larger. Inspect reads metadata. Verify checks the archive, extracts in memory and compares every filename and byte with the originals.</p>
 <p>Flip bit changes bit 0 of byte 12 in the next-header offset. Verify again to trigger the start-header CRC check. Flip it back or reset to restore a valid archive.</p>
-<p>The demo prompt calls the Zig library through WebAssembly in a worker. It accepts five commands and has no shell or file uploads. Reset stops the worker and rebuilds the sample. Its virtual files occupy at most 16 KiB of archive space plus the three fixed inputs. The module has a 24 MiB memory ceiling.</p>
+<p>The demo prompt calls the Zig library through WebAssembly in a worker. It supports create at level 1, list and test on sample.7z. The demo commands copy, inspect, verify, flip, help and reset work only here. There is no shell or file upload. Reset stops the worker and rebuilds the sample. Its virtual files occupy at most 16 KiB of archive space plus the three fixed inputs. The module has a 24 MiB memory ceiling.</p>
 </details>
 <details><summary>Licenses and source</summary><pre>@@LICENSE@@</pre></details>
+</div>
 </main>
 <footer><span>z7z · @@REV@@</span><a href="@@REPO@@/tree/@@REF@@/pages">Demo source ↗</a></footer>
 <script type="application/octet-stream" id="kernel">@@KERNEL@@</script>
 <script type="text/plain" id="worker">@@WORKER@@</script>
+<script type="application/json" id="sizes">@@SIZES@@</script>
+<script>@@ELM@@</script>
 <script>@@GHOSTTY@@</script>
 <script>@@TERMINAL@@</script>
 <script>@@APP@@</script>
