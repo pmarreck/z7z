@@ -7,6 +7,9 @@ import {runInNewContext} from 'node:vm'
 const [site, scratch] = process.argv.slice(2)
 assert.ok(existsSync(join(site, 'README.html')), 'missing interactive README')
 const html = readFileSync(join(site, 'README.html'), 'utf8')
+// Ghostty focuses an absolutely positioned textarea on mouse down. Without a
+// local containing block that scrolls the page to the origin mid-selection.
+assert.ok(/#tty\s*\{[^}]*\bposition\s*:\s*relative\b/.test(html), 'anchor the keyboard input to the prompt')
 
 // Drive the bundled prompt through both focus boundaries without a browser timer.
 const window = new EventTarget()
